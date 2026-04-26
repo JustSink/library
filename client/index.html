@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АИС Библиотека</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#333;height:100vh;display:flex;flex-direction:column;}
+
+    /* Шапка */
+    .topbar{background:#1a237e;color:white;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .topbar h1{font-size:18px;font-weight:600;letter-spacing:0.5px;}
+    .topbar .user{font-size:13px;display:flex;align-items:center;gap:12px;}
+    .topbar .user span{opacity:0.8;}
+    .topbar button{background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:5px 14px;border-radius:4px;cursor:pointer;font-size:13px;}
+    .topbar button:hover{background:rgba(255,255,255,0.25);}
+
+    /* Основной layout */
+    .layout{display:flex;flex:1;overflow:hidden;}
+
+    /* Боковое меню */
+    .sidebar{width:220px;background:#283593;color:white;display:flex;flex-direction:column;flex-shrink:0;}
+    .sidebar-section{padding:16px 12px 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:0.5;}
+    .sidebar-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;font-size:14px;transition:background 0.15s;}
+    .sidebar-item:hover{background:rgba(255,255,255,0.1);}
+    .sidebar-item.active{background:rgba(255,255,255,0.18);border-left:3px solid #90CAF9;}
+    .sidebar-item .icon{font-size:18px;width:24px;text-align:center;}
+
+    /* Контент */
+    .content{flex:1;overflow-y:auto;padding:24px;}
+
+    /* Панель страницы */
+    .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .page-title{font-size:22px;font-weight:600;color:#1a237e;}
+
+    /* Карточки статистики */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .stat-card{background:white;border-radius:10px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+    .stat-card .label{font-size:12px;color:#888;margin-bottom:6px;}
+    .stat-card .value{font-size:28px;font-weight:700;color:#1a237e;}
+
+    /* Карточка-панель */
+    .panel{background:white;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:20px;}
+    .panel h3{font-size:15px;font-weight:600;color:#1a237e;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eee;}
+
+    /* Форма */
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:12px;}
+    .form-group label{display:block;font-size:11px;color:#666;margin-bottom:4px;font-weight:500;}
+    .form-group input,.form-group select{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:#3949ab;}
+    .btn{padding:8px 18px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;}
+    .btn-primary{background:#1a237e;color:white;}
+    .btn-primary:hover{background:#283593;}
+    .btn-danger{background:#c62828;color:white;}
+    .btn-success{background:#2e7d32;color:white;}
+    .btn-sm{padding:5px 12px;font-size:12px;}
+
+    /* Таблица */
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#e8eaf6;color:#1a237e;padding:10px 12px;text-align:left;font-weight:600;font-size:12px;}
+    td{padding:10px 12px;border-bottom:1px solid #f0f0f0;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+    .badge-green{background:#e8f5e9;color:#2e7d32;}
+    .badge-red{background:#ffebee;color:#c62828;}
+    .badge-blue{background:#e3f2fd;color:#1565c0;}
+
+    /* Страница входа */
+    .login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a237e 0%,#283593 50%,#3949ab 100%);}
+    .login-card{background:white;border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+    .login-card h2{color:#1a237e;margin-bottom:6px;font-size:22px;}
+    .login-card p{color:#888;font-size:13px;margin-bottom:24px;}
+    .login-card input{width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:12px;}
+    .login-card input:focus{outline:none;border-color:#1a237e;}
+    .login-card .btn-primary{width:100%;padding:12px;font-size:15px;border-radius:8px;}
+    .login-tabs{display:flex;gap:8px;margin-bottom:16px;}
+    .login-tab{flex:1;padding:8px;border:1px solid #ddd;border-radius:6px;background:white;cursor:pointer;font-size:13px;}
+    .login-tab.active{background:#1a237e;color:white;border-color:#1a237e;}
+    .msg{padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;}
+    .msg-ok{background:#e8f5e9;color:#2e7d32;}
+    .msg-err{background:#ffebee;color:#c62828;}
+    .empty{color:#aaa;font-size:14px;padding:20px 0;text-align:center;}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API='/api';
+let token=localStorage.getItem('lib_token')||'';
+let role=localStorage.getItem('lib_role')||'';
+let login=localStorage.getItem('lib_login')||'';
+let tab='catalog';
+
+const q=id=>document.getElementById(id);
+
+function api(method,url,body){
+  return fetch(API+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
+}
+
+function render(){
+  if(!token){renderLogin();return;}
+  document.getElementById('app').innerHTML=`
+    <div class="topbar">
+      <h1>📚 АИС «Библиотека»</h1>
+      <div class="user">
+        <span>${login} · ${roleName(role)}</span>
+        <button onclick="logout()">Выйти</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <div class="sidebar-section">Навигация</div>
+        <div class="sidebar-item ${tab==='catalog'?'active':''}" onclick="go('catalog')"><span class="icon">📖</span>Каталог</div>
+        ${role!=='reader'?`
+        <div class="sidebar-item ${tab==='readers'?'active':''}" onclick="go('readers')"><span class="icon">👤</span>Читатели</div>
+        <div class="sidebar-item ${tab==='loans'?'active':''}" onclick="go('loans')"><span class="icon">🔄</span>Выдачи</div>
+        <div class="sidebar-item ${tab==='debtors'?'active':''}" onclick="go('debtors')"><span class="icon">⚠️</span>Должники</div>
+        `:''}
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  `;
+  loadTab();
+}
+
+function roleName(r){return r==='admin'?'Администратор':r==='librarian'?'Библиотекарь':'Читатель';}
+function go(t){tab=t;render();}
+function logout(){token=role=login='';localStorage.removeItem('lib_token');localStorage.removeItem('lib_role');localStorage.removeItem('lib_login');render();}
+
+function renderLogin(){
+  document.getElementById('app').innerHTML=`
+    <div class="login-page">
+      <div class="login-card">
+        <h2>Библиотека</h2>
+        <p>Автоматизированная информационная система</p>
+        <div class="login-tabs">
+          <button class="login-tab active" id="tab-in" onclick="switchLoginTab('in')">Вход</button>
+          <button class="login-tab" id="tab-reg" onclick="switchLoginTab('reg')">Регистрация</button>
+        </div>
+        <div id="msg-login"></div>
+        <input id="l-login" placeholder="Логин">
+        <input id="l-pass" type="password" placeholder="Пароль">
+        <div id="reg-extra" style="display:none">
+          <select id="l-role" style="width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:12px;">
+            <option value="reader">Читатель</option>
+            <option value="librarian">Библиотекарь</option>
+            <option value="admin">Администратор</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-auth" onclick="doLogin()">Войти</button>
+      </div>
+    </div>
+  `;
+}
+
+let loginMode='in';
+function switchLoginTab(mode){
+  loginMode=mode;
+  q('tab-in').className='login-tab'+(mode==='in'?' active':'');
+  q('tab-reg').className='login-tab'+(mode==='reg'?' active':'');
+  q('reg-extra').style.display=mode==='reg'?'block':'none';
+  q('btn-auth').textContent=mode==='in'?'Войти':'Зарегистрироваться';
+  q('btn-auth').onclick=mode==='in'?doLogin:doRegister;
+}
+
+async function doLogin(){
+  const res=await api('POST','/auth/login',{login:q('l-login').value,password:q('l-pass').value});
+  if(res.token){token=res.token;role=res.role;login=res.login;localStorage.setItem('lib_token',token);localStorage.setItem('lib_role',role);localStorage.setItem('lib_login',login);render();}
+  else q('msg-login').innerHTML=`<div class="msg msg-err">${res.error}</div>`;
+}
+async function doRegister(){
+  const res=await api('POST','/auth/register',{login:q('l-login').value,password:q('l-pass').value,role:q('l-role').value});
+  if(res.id)q('msg-login').innerHTML=`<div class="msg msg-ok">Создан пользователь ${res.login}. Войдите.</div>`;
+  else q('msg-login').innerHTML=`<div class="msg msg-err">${res.error}</div>`;
+}
+
+async function loadTab(){
+  const c=q('content');
+  if(tab==='catalog')await renderCatalog(c);
+  else if(tab==='readers')await renderReaders(c);
+  else if(tab==='loans')await renderLoans(c);
+  else if(tab==='debtors')await renderDebtors(c);
+}
+
+// === КАТАЛОГ ===
+async function renderCatalog(c){
+  const books=await api('GET','/books');
+  c.innerHTML=`
+    <div class="page-header">
+      <div class="page-title">Каталог книг</div>
+    </div>
+    ${role!=='reader'?`
+    <div class="panel">
+      <h3>Добавить книгу</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Название *</label><input id="b-title"></div>
+        <div class="form-group"><label>Автор *</label><input id="b-author"></div>
+        <div class="form-group"><label>ISBN</label><input id="b-isbn"></div>
+        <div class="form-group"><label>Жанр</label><input id="b-genre"></div>
+        <div class="form-group"><label>Год</label><input id="b-year" type="number"></div>
+        <div class="form-group"><label>Экземпляры</label><input id="b-copies" type="number" value="1"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addBook()">Добавить книгу</button>
+    </div>
+    `:''}
+    <div class="panel">
+      <h3>Книжный фонд (${books.length} книг)</h3>
+      <div style="margin-bottom:12px"><input style="width:300px;padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:13px" placeholder="🔍 Поиск по названию, автору, ISBN..." oninput="searchBooks(this.value)"></div>
+      <table id="books-table">
+        <tr><th>Название</th><th>Автор</th><th>Жанр</th><th>Год</th><th>Всего</th><th>Доступно</th>${role!=='reader'?'<th></th>':''}</tr>
+        ${books.map(b=>`<tr>
+          <td><b>${b.title}</b></td>
+          <td>${b.author}</td>
+          <td>${b.genre||'—'}</td>
+          <td>${b.year||'—'}</td>
+          <td>${b.copies}</td>
+          <td><span class="badge ${b.available>0?'badge-green':'badge-red'}">${b.available}</span></td>
+          ${role!=='reader'?`<td><button class="btn btn-danger btn-sm" onclick="delBook('${b._id}')">Удалить</button></td>`:''}
+        </tr>`).join('')}
+      </table>
+    </div>
+  `;
+}
+
+let allBooks=[];
+async function searchBooks(q_){
+  const books=await api('GET','/books'+(q_?`?q=${encodeURIComponent(q_)}`:''));
+  const t=document.getElementById('books-table');
+  if(t){const rows=books.map(b=>`<tr><td><b>${b.title}</b></td><td>${b.author}</td><td>${b.genre||'—'}</td><td>${b.year||'—'}</td><td>${b.copies}</td><td><span class="badge ${b.available>0?'badge-green':'badge-red'}">${b.available}</span></td>${role!=='reader'?`<td><button class="btn btn-danger btn-sm" onclick="delBook('${b._id}')">Удалить</button></td>`:''}</tr>`).join('');const hdr=t.rows[0].outerHTML;t.innerHTML=hdr+rows;}
+}
+async function addBook(){
+  const res=await api('POST','/books',{title:q('b-title').value,author:q('b-author').value,isbn:q('b-isbn').value,genre:q('b-genre').value,year:q('b-year').value,copies:q('b-copies').value});
+  if(res._id)loadTab(); else alert(res.error);
+}
+async function delBook(id){if(confirm('Удалить книгу?')){await api('DELETE',`/books/${id}`);loadTab();}}
+
+// === ЧИТАТЕЛИ ===
+async function renderReaders(c){
+  const rds=await api('GET','/readers');
+  c.innerHTML=`
+    <div class="page-header"><div class="page-title">Читатели</div></div>
+    <div class="panel">
+      <h3>Зарегистрировать читателя</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>ФИО *</label><input id="r-name"></div>
+        <div class="form-group"><label>Группа / класс</label><input id="r-group"></div>
+        <div class="form-group"><label>Телефон</label><input id="r-phone"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addReader()">Добавить</button>
+    </div>
+    <div class="panel">
+      <h3>Список читателей (${rds.length})</h3>
+      <table>
+        <tr><th>ФИО</th><th>Группа</th><th>Телефон</th><th>Билет №</th><th></th></tr>
+        ${rds.length?rds.map(r=>`<tr>
+          <td>${r.fullName}</td><td>${r.group||'—'}</td><td>${r.phone||'—'}</td>
+          <td><span class="badge badge-blue">${r.ticketNum}</span></td>
+          <td><button class="btn btn-danger btn-sm" onclick="delReader('${r._id}')">Удалить</button></td>
+        </tr>`).join(''):`<tr><td colspan="5" class="empty">Читатели не добавлены</td></tr>`}
+      </table>
+    </div>
+  `;
+}
+async function addReader(){
+  const res=await api('POST','/readers',{fullName:q('r-name').value,group:q('r-group').value,phone:q('r-phone').value});
+  if(res._id)loadTab(); else alert(res.error);
+}
+async function delReader(id){if(confirm('Удалить читателя?')){await api('DELETE',`/readers/${id}`);loadTab();}}
+
+// === ВЫДАЧИ ===
+async function renderLoans(c){
+  const active=await api('GET','/loans');
+  const bks=await api('GET','/books');
+  const rds=await api('GET','/readers');
+  c.innerHTML=`
+    <div class="page-header"><div class="page-title">Выдача книг</div></div>
+    <div class="panel">
+      <h3>Выдать книгу</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Книга</label>
+          <select id="l-book">${bks.filter(b=>b.available>0).map(b=>`<option value="${b._id}">${b.title} (${b.author}) — ${b.available} экз.</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Читатель</label>
+          <select id="l-reader">${rds.map(r=>`<option value="${r._id}">${r.fullName} (${r.ticketNum})</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Срок возврата</label><input id="l-due" type="date"></div>
+      </div>
+      <button class="btn btn-success" onclick="issueBook()">Выдать</button>
+    </div>
+    <div class="panel">
+      <h3>Активные выдачи (${active.length})</h3>
+      <table>
+        <tr><th>Книга</th><th>Читатель</th><th>Выдана</th><th>Срок возврата</th><th></th></tr>
+        ${active.length?active.map(l=>`<tr>
+          <td>${l.book?.title||'—'}</td>
+          <td>${l.reader?.fullName||'—'}</td>
+          <td>${l.issueDate}</td>
+          <td>${l.dueDate||'—'}</td>
+          <td><button class="btn btn-primary btn-sm" onclick="returnBook('${l._id}')">Вернуть</button></td>
+        </tr>`).join(''):`<tr><td colspan="5" class="empty">Активных выдач нет</td></tr>`}
+      </table>
+    </div>
+  `;
+}
+async function issueBook(){
+  const res=await api('POST','/loans/issue',{bookId:q('l-book').value,readerId:q('l-reader').value,dueDate:q('l-due').value});
+  if(res._id)loadTab(); else alert(res.error);
+}
+async function returnBook(id){await api('POST',`/loans/return/${id}`);loadTab();}
+
+// === ДОЛЖНИКИ ===
+async function renderDebtors(c){
+  const debtors=await api('GET','/loans/debtors');
+  c.innerHTML=`
+    <div class="page-header"><div class="page-title">Должники</div></div>
+    <div class="panel">
+      <h3>Просроченные выдачи (${debtors.length})</h3>
+      ${debtors.length?`
+      <table>
+        <tr><th>Читатель</th><th>Книга</th><th>Срок возврата</th><th>Просрочка</th><th></th></tr>
+        ${debtors.map(l=>`<tr>
+          <td>${l.reader?.fullName||'—'}</td>
+          <td>${l.book?.title||'—'}</td>
+          <td>${l.dueDate}</td>
+          <td><span class="badge badge-red">+${l.overdueDays} дн.</span></td>
+          <td><button class="btn btn-primary btn-sm" onclick="returnBook('${l._id}')">Вернуть</button></td>
+        </tr>`).join('')}
+      </table>`:`<div class="empty">Должников нет 🎉</div>`}
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
